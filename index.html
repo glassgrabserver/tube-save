@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<title>Tube Save — تحميل من يوتيوب</title>
+<meta name="description" content="حمّل فيديو أو صوت من يوتيوب مجاناً، بدون إعلانات وبدون تسجيل.">
+<meta property="og:title" content="Tube Save — تحميل من يوتيوب">
+<meta property="og:description" content="الصق الرابط، اختار الصيغة والجودة، والملف ينزل على جهازك. بدون إعلانات.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0c'/%3E%3Cpath d='M32 14v24m0 0 9-9m-9 9-9-9M18 46h28' stroke='%23e8c07a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#e8c07a; --gold-2:#f8e6bf; --gold-3:#c08f3f;
+  --text:#f6f4f0; --muted:#b3ada4; --faint:#8b857c;
+  --stroke:rgba(255,255,255,.18);
+  --radius:28px;
+}
+html{height:100%;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100dvh;display:flex;flex-direction:column;
+  background:#050506;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.55;overflow-x:hidden;
+  padding:calc(12px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+}
+/* ---------- ambient glass background ---------- */
+.ambient{position:fixed;inset:-20vmax;z-index:-2;pointer-events:none;filter:blur(72px);opacity:1}
+.blob{position:absolute;border-radius:50%;will-change:transform}
+.b1{width:50vmax;height:50vmax;inset-inline-start:-4vmax;top:-16vmax;background:radial-gradient(circle at 35% 35%,#9a7126 0%,#3a2a0e 42%,transparent 70%);animation:drift1 28s ease-in-out infinite alternate}
+.b2{width:48vmax;height:48vmax;inset-inline-end:-8vmax;top:4vmax;background:radial-gradient(circle at 60% 40%,#1c6f75 0%,#0c2f33 45%,transparent 72%);animation:drift2 34s ease-in-out infinite alternate}
+.b3{width:46vmax;height:46vmax;inset-inline-start:16vmax;bottom:-18vmax;background:radial-gradient(circle at 50% 50%,#4d3880 0%,#1b1233 46%,transparent 74%);animation:drift3 31s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate3d(7vmax,5vmax,0) scale(1.14)}}
+@keyframes drift2{to{transform:translate3d(-6vmax,7vmax,0) scale(1.1)}}
+@keyframes drift3{to{transform:translate3d(5vmax,-7vmax,0) scale(1.16)}}
+.vignette{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(125% 95% at 50% 8%,rgba(5,5,6,0) 0%,rgba(5,5,6,.18) 48%,rgba(5,5,6,.62) 100%)}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* ---------- glass ---------- */
+.glass{
+  position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.045));
+  -webkit-backdrop-filter:blur(26px) saturate(170%);
+  backdrop-filter:blur(26px) saturate(170%);
+  border:1px solid var(--stroke);
+  border-radius:var(--radius);
+  box-shadow:0 26px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.glass::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.18),transparent 40%,transparent 60%,rgba(255,255,255,.07));
+  opacity:.75;
+}
+.wrap{width:100%;max-width:640px;margin:auto;padding:6px 0 10px;position:relative}
+/* ---------- header ---------- */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 10px;margin-bottom:20px;border-radius:22px;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(160deg,#f8e6bf,#c08f3f);box-shadow:0 6px 18px rgba(232,192,122,.3)}
+.logo svg{width:20px;height:20px}
+.brand b{font-size:16px;letter-spacing:.2px;display:block;line-height:1.2}
+.brand span{font-size:11.5px;color:var(--muted);display:block;line-height:1.3}
+.lang{display:flex;background:rgba(255,255,255,.08);border:1px solid var(--stroke);border-radius:999px;padding:3px;gap:2px;flex:0 0 auto}
+.lang button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;
+  padding:6px 11px;border-radius:999px;cursor:pointer;transition:.25s ease}
+.lang button[aria-pressed="true"]{background:linear-gradient(160deg,var(--gold-2),var(--gold-3));color:#241a08;box-shadow:0 4px 14px rgba(232,192,122,.32)}
+/* ---------- hero ---------- */
+.hero{text-align:center;margin:4px 0 22px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{margin:0 0 10px;font-size:clamp(26px,7.4vw,40px);line-height:1.24;letter-spacing:-.3px}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--gold-2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:34ch;color:var(--muted);font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{font-size:12px;color:#ece7df;background:rgba(255,255,255,.08);border:1px solid var(--stroke);
+  padding:6px 12px;border-radius:999px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* ---------- steps (empty state) ---------- */
+.steps{margin-top:16px;padding:8px 6px;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.step{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.step + .step{border-top:1px solid rgba(255,255,255,.08)}
+.num{width:28px;height:28px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;
+  color:#241a08;background:linear-gradient(160deg,var(--gold-2),var(--gold-3));box-shadow:0 4px 12px rgba(232,192,122,.25)}
+.step > span:last-child{flex:1 1 auto;min-width:0;text-align:start}
+.step b{display:block;font-size:14px;font-weight:600}
+.step small{display:block;font-size:12.5px;color:var(--faint);line-height:1.45}
+/* ---------- input ---------- */
+.card{padding:14px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+form{display:flex;gap:8px;align-items:center}
+.field{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:0 4px 0 10px;transition:.25s}
+.field:focus-within{border-color:rgba(232,192,122,.6);box-shadow:0 0 0 4px rgba(232,192,122,.13)}
+.field input{flex:1 1 auto;min-width:0;background:transparent;border:0;outline:0;color:var(--text);
+  font:inherit;font-size:15px;padding:15px 4px;direction:ltr;text-align:left}
+.field input::placeholder{color:#8f8a82;direction:rtl;text-align:right}
+html[dir="ltr"] .field input::placeholder{direction:ltr;text-align:left}
+.iconbtn{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid transparent;background:transparent;
+  color:var(--muted);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.iconbtn:hover{color:var(--gold);background:rgba(255,255,255,.07)}
+.iconbtn svg{width:18px;height:18px}
+.go{flex:0 0 auto;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px;color:#241a08;
+  padding:0 20px;height:52px;border-radius:17px;
+  background:linear-gradient(160deg,var(--gold-2),var(--gold-3));
+  box-shadow:0 12px 28px rgba(232,192,122,.28),inset 0 1px 0 rgba(255,255,255,.55);
+  transition:transform .16s ease,box-shadow .2s ease}
+.go:hover{box-shadow:0 14px 32px rgba(232,192,122,.36),inset 0 1px 0 rgba(255,255,255,.6)}
+.go:active{transform:scale(.97)}
+.msg{margin:0 4px;font-size:13px;color:#ff9f9f;max-height:0;opacity:0;overflow:hidden;transition:.28s ease}
+.msg.on{max-height:60px;opacity:1;margin-top:10px}
+/* ---------- engine panel ---------- */
+.engine-wrap{margin-top:16px;display:none}
+.engine-wrap.on{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.engine{padding:0;overflow:hidden}
+.engine-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 13px}
+.engine-title{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#eae5dc;font-weight:600;min-width:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(232,192,122,.16);flex:0 0 auto;transition:.3s}
+.dot.ok{background:#5bd49a;box-shadow:0 0 0 4px rgba(91,212,154,.18)}
+.engine-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.engine-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.linkbtn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:none;
+  border:1px solid var(--stroke);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.06);cursor:pointer;
+  transition:.2s;white-space:nowrap}
+.linkbtn:hover{color:var(--gold);border-color:rgba(232,192,122,.55)}
+.frame{position:relative;border-top:1px solid rgba(255,255,255,.1);background:#262626;box-shadow:inset 0 12px 26px -18px #000}
+.frame iframe{display:block;width:100%;height:900px;border:0;background:#262626}
+.skeleton{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:#141416;color:var(--muted);font-size:13px}
+.skeleton.hide{display:none}
+.spinner{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.16);border-top-color:var(--gold);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---------- recents ---------- */
+.recent{margin-top:20px;display:none}
+.recent.on{display:block}
+.recent h2{font-size:12.5px;font-weight:600;color:var(--faint);margin:0 4px 10px;letter-spacing:.3px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.thumbs::-webkit-scrollbar{display:none}
+.thumb{position:relative;flex:0 0 auto;width:104px;height:60px;border-radius:14px;overflow:hidden;padding:0;
+  border:1px solid var(--stroke);background:#111;cursor:pointer;transition:transform .18s ease,border-color .2s}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:.92}
+.thumb:hover{transform:translateY(-2px);border-color:rgba(232,192,122,.6)}
+.thumb:active{transform:scale(.97)}
+footer{margin:24px auto 0;text-align:center;color:var(--faint);font-size:11.5px;line-height:1.75;max-width:42ch}
+footer div + div{margin-top:4px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (max-width:420px){
+  .go{padding:0 16px;font-size:14px}
+  .field input{font-size:14.5px;padding:14px 4px}
+  .engine-head{padding:12px}
+  .engine-title{font-size:12.5px}
+  .linkbtn{padding:6px 10px;font-size:12px}
+}
+@media (min-width:720px){
+  .card{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="glass">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#241a08" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5M5 19h14"/></svg>
+      </span>
+      <span>
+        <b>Tube Save</b>
+        <span data-i18n="tagline">موقع التحميل</span>
+      </span>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="btn-ar" aria-pressed="true">العربية</button>
+      <button type="button" id="btn-en" aria-pressed="false">English</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <h1><span data-i18n="h1a">حمّل من يوتيوب</span> <em data-i18n="h1b">بسرعة</em></h1>
+    <p data-i18n="sub">الصق الرابط، اختار الصيغة والجودة، والملف ينزل على جهازك على طول.</p>
+    <div class="chips">
+      <span class="chip" data-i18n="c1">MP3 و MP4</span>
+      <span class="chip" data-i18n="c2">حتى 4K</span>
+      <span class="chip" data-i18n="c3">بدون إعلانات</span>
+      <span class="chip" data-i18n="c4">بدون تسجيل</span>
+    </div>
+  </section>
+
+  <section class="card glass">
+    <form id="form" autocomplete="off" novalidate>
+      <div class="field">
+        <button class="iconbtn" type="button" id="paste" aria-label="Paste">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.4"/><path d="M16 5h2.5A1.5 1.5 0 0 1 20 6.5v13A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5v-13A1.5 1.5 0 0 1 5.5 5H8"/></svg>
+        </button>
+        <input id="url" type="text" inputmode="url" spellcheck="false" placeholder="الصق رابط الفيديو هنا" aria-label="YouTube link">
+      </div>
+      <button class="go" type="submit" id="submit" data-i18n="go">تحميل</button>
+    </form>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="steps glass" id="steps">
+    <div class="step"><span class="num">1</span><span><b data-i18n="s1">الصق الرابط</b><small data-i18n="s1s">رابط فيديو من يوتيوب — عادي أو Shorts</small></span></div>
+    <div class="step"><span class="num">2</span><span><b data-i18n="s2">اختار الصيغة والجودة</b><small data-i18n="s2s">MP4 لحد 4K، أو MP3 لحد 320</small></span></div>
+    <div class="step"><span class="num">3</span><span><b data-i18n="s3">الملف ينزل على جهازك</b><small data-i18n="s3s">من غير إعلانات ولا تسجيل</small></span></div>
+  </section>
+
+  <section class="engine-wrap" id="engineWrap">
+    <div class="engine glass">
+      <div class="engine-head">
+        <div class="engine-title"><i class="dot" id="dot"></i><span data-i18n="pick">اختار الجودة هنا</span></div>
+        <div class="engine-actions">
+          <button type="button" class="linkbtn" id="again" data-i18n="again">فيديو تاني</button>
+          <a class="linkbtn" id="full" href="#" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="full">صفحة كاملة</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="skeleton" id="skel"><div class="spinner"></div><div data-i18n="loading">بنجهّز الفيديو…</div></div>
+        <iframe id="engine" title="Download engine" allow="clipboard-write; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section class="recent" id="recent">
+    <h2 data-i18n="recent">آخر التحميلات</h2>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <footer>
+    <div data-i18n="foot1">بدون إعلانات، بدون تسجيل، وشغّال على الموبايل والكمبيوتر.</div>
+    <div data-i18n="foot2">التحميل بيتم عبر محرك مجاني (y2jar) — لو الصفحة ما اشتغلتش، جرّب «صفحة كاملة».</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+  var I18N = {
+    ar: {
+      tagline:"موقع التحميل", h1a:"حمّل من يوتيوب", h1b:"بسرعة",
+      sub:"الصق الرابط، اختار الصيغة والجودة، والملف ينزل على جهازك على طول.",
+      c1:"MP3 و MP4", c2:"حتى 4K", c3:"بدون إعلانات", c4:"بدون تسجيل",
+      s1:"الصق الرابط", s1s:"رابط فيديو من يوتيوب — عادي أو Shorts",
+      s2:"اختار الصيغة والجودة", s2s:"MP4 لحد 4K، أو MP3 لحد 320",
+      s3:"الملف ينزل على جهازك", s3s:"من غير إعلانات ولا تسجيل",
+      go:"تحميل", pick:"اختار الجودة هنا", full:"صفحة كاملة", again:"فيديو تاني",
+      loading:"بنجهّز الفيديو…", recent:"آخر التحميلات",
+      foot1:"بدون إعلانات، بدون تسجيل، وشغّال على الموبايل والكمبيوتر.",
+      foot2:"التحميل بيتم عبر محرك مجاني (y2jar) — لو الصفحة ما اشتغلتش، جرّب «صفحة كاملة».",
+      bad:"الرابط مش صحيح — الصق رابط فيديو من يوتيوب.",
+      empty:"الصق رابط الفيديو الأول.",
+      nopaste:"مقدرتش أقرا الحافظة — الصق الرابط بإيدك.",
+      open:"افتح الفيديو",
+      title:"Tube Save — تحميل من يوتيوب"
+    },
+    en: {
+      tagline:"Web downloader", h1a:"Download from YouTube", h1b:"fast",
+      sub:"Paste the link, pick a format and quality, and the file lands on your device.",
+      c1:"MP3 & MP4", c2:"Up to 4K", c3:"No ads", c4:"No sign-up",
+      s1:"Paste the link", s1s:"Any YouTube video link or Shorts",
+      s2:"Pick a format and quality", s2s:"MP4 up to 4K, or MP3 up to 320",
+      s3:"The file lands on your device", s3s:"No ads and no sign-up",
+      go:"Download", pick:"Pick a quality here", full:"Full page", again:"New video",
+      loading:"Preparing the video…", recent:"Recent",
+      foot1:"No ads, no sign-up, works on phone and desktop.",
+      foot2:"Downloads run on a free engine (y2jar). If the panel does not load, use “Full page”.",
+      bad:"That link is not a YouTube video — paste a YouTube link.",
+      empty:"Paste a video link first.",
+      nopaste:"Could not read the clipboard — paste it yourself.",
+      open:"Open video",
+      title:"Tube Save — YouTube downloader"
+    }
+  };
+  var ENGINE = "https://v2.y2jar.cc/?theme=dark&id=";
+  var lang = "ar";
+  try { var saved = localStorage.getItem("ts_lang"); if (saved === "en" || saved === "ar") lang = saved; } catch(e){}
+
+  function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.ar[key] || key; }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = t("title");
+    document.querySelectorAll("[data-i18n]").forEach(function(el){
+      var k = el.getAttribute("data-i18n");
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    $("#btn-ar").setAttribute("aria-pressed", String(lang === "ar"));
+    $("#btn-en").setAttribute("aria-pressed", String(lang === "en"));
+    $("#url").placeholder = lang === "ar" ? "الصق رابط الفيديو هنا" : "Paste a link";
+    try { localStorage.setItem("ts_lang", lang); } catch(e){}
+  }
+
+  function showMsg(text){
+    var m = $("#msg");
+    if (!text){ m.textContent = ""; m.classList.remove("on"); return; }
+    m.textContent = text; m.classList.add("on");
+  }
+
+  function parseId(raw){
+    if (!raw) return null;
+    var s = String(raw).trim();
+    var m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/|\/v\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    return null;
+  }
+
+  function openVideo(id, scroll){
+    var frame = $("#engine");
+    var url = ENGINE + encodeURIComponent(id);
+    if (frame.getAttribute("src") === url && $("#engineWrap").classList.contains("on")){
+      if (scroll !== false) $("#engineWrap").scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
+    $("#skel").classList.remove("hide");
+    $("#dot").classList.remove("ok");
+    frame.onload = function(){
+      $("#skel").classList.add("hide");
+      $("#dot").classList.add("ok");
+    };
+    frame.src = url;
+    setTimeout(function(){ $("#skel").classList.add("hide"); }, 12000);
+    $("#full").href = url;
+    $("#engineWrap").classList.add("on");
+    $("#hero").style.display = "none";
+    $("#steps").style.display = "none";
+    saveRecent(id);
+    if (scroll !== false){
+      setTimeout(function(){
+        $("#engineWrap").scrollIntoView({behavior:"smooth", block:"start"});
+      }, 140);
+    }
+  }
+
+  function readRecent(){
+    try { var v = JSON.parse(localStorage.getItem("ts_recent") || "[]"); return Array.isArray(v) ? v : []; }
+    catch(e){ return []; }
+  }
+  function saveRecent(id){
+    var list = readRecent().filter(function(x){ return x !== id; });
+    list.unshift(id);
+    try { localStorage.setItem("ts_recent", JSON.stringify(list.slice(0, 8))); } catch(e){}
+    renderRecent();
+  }
+  function renderRecent(){
+    var list = readRecent();
+    var box = $("#thumbs"), wrap = $("#recent");
+    box.innerHTML = "";
+    if (!list.length){ wrap.classList.remove("on"); return; }
+    wrap.classList.add("on");
+    list.forEach(function(id){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "thumb";
+      b.setAttribute("aria-label", t("open") + " " + id);
+      var img = document.createElement("img");
+      img.loading = "lazy"; img.alt = "";
+      img.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
+      b.appendChild(img);
+      b.addEventListener("click", function(){
+        $("#url").value = "https://youtu.be/" + id;
+        showMsg("");
+        openVideo(id, true);
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function reset(){
+    $("#url").value = "";
+    $("#engineWrap").classList.remove("on");
+    $("#engine").removeAttribute("src");
+    $("#hero").style.display = "";
+    $("#steps").style.display = "";
+    showMsg("");
+    window.scrollTo({top:0, behavior:"smooth"});
+    $("#url").focus();
+  }
+
+  $("#form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var raw = $("#url").value;
+    if (!raw.trim()){ showMsg(t("empty")); return; }
+    var id = parseId(raw);
+    if (!id){ showMsg(t("bad")); return; }
+    showMsg("");
+    openVideo(id, true);
+  });
+
+  $("#paste").addEventListener("click", function(){
+    if (!navigator.clipboard || !navigator.clipboard.readText){ showMsg(t("nopaste")); return; }
+    navigator.clipboard.readText().then(function(txt){
+      if (!txt){ showMsg(t("nopaste")); return; }
+      $("#url").value = txt.trim();
+      var id = parseId(txt);
+      if (id){ showMsg(""); openVideo(id, true); } else { showMsg(t("bad")); }
+    }).catch(function(){ showMsg(t("nopaste")); });
+  });
+
+  $("#btn-ar").addEventListener("click", function(){ lang = "ar"; applyLang(); renderRecent(); });
+  $("#btn-en").addEventListener("click", function(){ lang = "en"; applyLang(); renderRecent(); });
+  $("#again").addEventListener("click", reset);
+
+  applyLang();
+  renderRecent();
+
+  var q = new URLSearchParams(location.search).get("v");
+  if (q){ var qid = parseId(q); if (qid){ $("#url").value = "https://youtu.be/" + qid; openVideo(qid, false); } }
+})();
+</script>
+</body>
+</html>
